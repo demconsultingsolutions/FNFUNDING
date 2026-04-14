@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indigenous Funding Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f2ed;
+    --surface: #ffffff;
+    --surface2: #f0ece5;
+    --border: rgba(60,45,30,0.12);
+    --border-strong: rgba(60,45,30,0.22);
+    --text: #1c1410;
+    --text2: #6b5c4e;
+    --text3: #9e8e82;
+    --accent: #2d5a3d;
+    --accent2: #4a8c61;
+    --accent-bg: #eaf3ec;
+    --accent-text: #1e4429;
+    --amber: #b06000;
+    --amber-bg: #fef3e2;
+    --amber-text: #7a4200;
+    --red: #b92b2b;
+    --red-bg: #fdeaea;
+    --red-text: #8a1f1f;
+    --blue: #1a4d7a;
+    --blue-bg: #e8f1f9;
+    --blue-text: #0f3257;
+    --radius: 12px;
+    --radius-sm: 6px;
+    --shadow: 0 2px 12px rgba(60,45,30,0.08);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--accent);
+    color: white;
+    padding: 2.5rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.75rem;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    color: #fff;
+  }
+  header p {
+    font-size: 14px;
+    opacity: 0.72;
+    max-width: 500px;
+  }
+
+  /* SEARCH AREA */
+  .search-section {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 2rem 0;
+  }
+  .search-box {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 1rem;
+  }
+  .search-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  #mainSearch {
+    width: 100%;
+    padding: 10px 12px 10px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  #mainSearch:focus { border-color: var(--accent2); }
+  #mainSearch::placeholder { color: var(--text3); }
+  .search-btn {
+    padding: 10px 20px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: #235030; }
+  .search-btn:active { transform: scale(0.98); }
+  .search-btn:disabled { background: var(--text3); cursor: not-allowed; }
+
+  .filter-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .filter-row select {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .filter-row select:focus { border-color: var(--accent2); }
+  .filter-label {
+    font-size: 12px;
+    color: var(--text3);
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  /* QUICK CHIPS */
+  .quick-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .chip {
+    padding: 6px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { background: var(--accent-bg); border-color: var(--accent2); color: var(--accent-text); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* MAIN CONTENT */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  /* STATES */
+  .state-idle, .state-loading, .state-error, .state-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+  }
+  .state-icon {
+    font-size: 40px;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .state-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+  .state-sub {
+    font-size: 13px;
+    color: var(--text3);
+    max-width: 360px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-dots span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: dot 1.2s ease-in-out infinite;
+    margin: 0 2px;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%,80%,100%{opacity:.2;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+
+  /* RESULTS HEADER */
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .results-count {
+    font-size: 13px;
+    color: var(--text3);
+  }
+  .results-count strong { color: var(--text2); font-weight: 500; }
+  .results-meta {
+    font-size: 11px;
+    color: var(--text3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s, transform 0.2s;
+    animation: fadeUp 0.35s ease both;
+  }
+  .card:hover { box-shadow: 0 6px 24px rgba(60,45,30,0.12); transform: translateY(-2px); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .card:nth-child(2){animation-delay:0.05s}
+  .card:nth-child(3){animation-delay:0.1s}
+  .card:nth-child(4){animation-delay:0.15s}
+  .card:nth-child(5){animation-delay:0.2s}
+  .card:nth-child(6){animation-delay:0.25s}
+  .card:nth-child(n+7){animation-delay:0.3s}
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .cat-badge {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .deadline-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .deadline-badge.urgent { background: var(--red-bg); color: var(--red-text); }
+  .deadline-badge.soon { background: var(--amber-bg); color: var(--amber-text); }
+  .deadline-badge.open { background: var(--accent-bg); color: var(--accent-text); }
+  .deadline-badge.unknown { background: var(--surface2); color: var(--text3); }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .card-desc {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    flex: 1;
+  }
+  .card-meta {
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+  }
+  .meta-item p:first-child {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text3);
+    margin-bottom: 2px;
+  }
+  .meta-item p:last-child {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .meta-item p:last-child.deadline-urgent { color: var(--red); }
+  .meta-item p:last-child.deadline-soon { color: var(--amber); }
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .source-tag {
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--surface2);
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+  }
+  .apply-btn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: none;
+    border: 1px solid var(--accent2);
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .apply-btn:hover { background: var(--accent); color: white; }
+
+  /* SAVE / BOOKMARK */
+  .save-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 16px;
+    padding: 4px;
+    transition: color 0.15s, transform 0.15s;
+    line-height: 1;
+  }
+  .save-btn:hover { color: var(--amber); transform: scale(1.15); }
+  .save-btn.saved { color: var(--amber); }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: var(--blue-bg);
+    border: 1px solid rgba(26,77,122,0.15);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--blue-text);
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+
+  /* SAVED PANEL */
+  .saved-count-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .saved-count-btn:hover { background: var(--amber-bg); border-color: var(--amber); color: var(--amber-text); }
+  .saved-count-badge {
+    background: var(--amber);
+    color: white;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: 560px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: 18px;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text3);
+    line-height: 1;
+    padding: 4px;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-empty { font-size: 13px; color: var(--text3); padding: 1rem 0; }
+  .modal-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .modal-card h4 { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+  .modal-card p { font-size: 12px; color: var(--text3); }
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 12px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 1.5rem 1rem 1.25rem; }
+    .search-section, .main { padding-left: 1rem; padding-right: 1rem; }
+    .search-row { flex-direction: column; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-row">
+      <div class="logo-icon">&#127807;</div>
+      <span class="logo-label">Funding Discovery Tool</span>
+    </div>
+    <h1>Indigenous &amp; First Nations<br>Funding Finder</h1>
+    <p>Search for current Canadian federal, provincial, and foundation funding programs.</p>
+  </div>
+</header>
+
+<div class="search-section">
+  <div class="search-box">
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input id="mainSearch" type="text" placeholder="e.g. housing construction on-reserve Northern Ontario, arts and culture funding, youth health research..." autocomplete="off">
+      </div>
+      <button class="search-btn" id="searchBtn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">Filters:</span>
+      <select id="regionFilter">
+        <option value="">All regions</option>
+        <option value="National">National</option>
+        <option value="Northern Ontario">Northern Ontario</option>
+        <option value="Atlantic Canada">Atlantic Canada</option>
+        <option value="British Columbia">British Columbia</option>
+        <option value="Ontario">Ontario</option>
+        <option value="Quebec">Quebec</option>
+        <option value="Prairies">Prairies (AB/SK/MB)</option>
+        <option value="North">Far North (YK/NWT/NU)</option>
+      </select>
+      <select id="typeFilter">
+        <option value="">All program types</option>
+        <option value="grant">Grants / Contributions</option>
+        <option value="loan">Loans / Repayable</option>
+        <option value="service">Direct services</option>
+        <option value="capacity">Capacity building</option>
+      </select>
+      <select id="orgFilter">
+        <option value="">All organizations</option>
+        <option value="First Nations community">First Nations community</option>
+        <option value="Indigenous organization">Indigenous organization</option>
+        <option value="Individual">Individual / Artist</option>
+        <option value="Business">Indigenous business</option>
+      </select>
+      <button class="saved-count-btn" onclick="openSaved()">
+        <span>&#9733; Saved</span>
+        <span class="saved-count-badge" id="savedBadge">0</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="quick-chips" id="quickChips">
+    <span class="chip" onclick="quickSearch(this, 'First Nations housing construction on-reserve')">&#127968; Housing</span>
+    <span class="chip" onclick="quickSearch(this, 'Indigenous arts culture language funding Canada')">&#127912; Arts &amp; Culture</span>
+    <span class="chip" onclick="quickSearch(this, 'First Nations health wellness mental health funding')">&#10084; Health</span>
+    <span class="chip" onclick="quickSearch(this, 'Indigenous economic development business funding')">&#128200; Economic Dev</span>
+    <span class="chip" onclick="quickSearch(this, 'First Nations environment climate clean energy funding')">&#127807; Environment</span>
+    <span class="chip" onclick="quickSearch(this, 'Indigenous community safety MMIWG reconciliation funding')">&#9744; Safety &amp; Justice</span>
+    <span class="chip" onclick="quickSearch(this, 'Indigenous youth education post-secondary funding')">&#127891; Youth &amp; Education</span>
+    <span class="chip" onclick="quickSearch(this, 'First Nations infrastructure water roads community')">&#127970; Infrastructure</span>
+  </div>
+</div>
+
+<div class="main" id="mainContent">
+  <div class="state-idle" id="stateIdle">
+    <span class="state-icon">&#127807;</span>
+    <p class="state-title">Search for funding opportunities</p>
+    <p class="state-sub">Use the search bar above or tap a quick-filter chip. The AI will search for current, active programs available for your community or organization.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="savedModal" onclick="if(event.target===this)closeSaved()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>&#9733; Saved Programs</h2>
+      <button class="modal-close" onclick="closeSaved()">&#x2715;</button>
+    </div>
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<footer>
+  Results are AI-generated from live web searches. Always verify deadlines and eligibility directly with program administrators before applying.
+  &nbsp;&middot;&nbsp; Built for First Nations communities and organizations across Canada.
+</footer>
+
+<script>
+let savedPrograms = JSON.parse(localStorage.getItem('iff_saved') || '[]');
+let currentResults = [];
+
+function updateSavedBadge() {
+  document.getElementById('savedBadge').textContent = savedPrograms.length;
+}
+updateSavedBadge();
+
+function toggleSave(idx) {
+  const p = currentResults[idx];
+  const key = p.name + '|' + p.source;
+  const existing = savedPrograms.findIndex(s => s.name + '|' + s.source === key);
+  if (existing >= 0) {
+    savedPrograms.splice(existing, 1);
+  } else {
+    savedPrograms.push(p);
+  }
+  localStorage.setItem('iff_saved', JSON.stringify(savedPrograms));
+  updateSavedBadge();
+  document.querySelectorAll('.save-btn').forEach((btn, i) => {
+    if (i === idx) {
+      const isSaved = savedPrograms.some(s => s.name + '|' + s.source === key);
+      btn.classList.toggle('saved', isSaved);
+      btn.title = isSaved ? 'Remove from saved' : 'Save program';
+      btn.textContent = isSaved ? '★' : '☆';
+    }
+  });
+}
+
+function isSaved(p) {
+  return savedPrograms.some(s => s.name + '|' + s.source === (p.name + '|' + p.source));
+}
+
+function openSaved() {
+  const list = document.getElementById('savedList');
+  if (savedPrograms.length === 0) {
+    list.innerHTML = '<p class="modal-empty">No saved programs yet. Click ☆ on any result to save it here.</p>';
+  } else {
+    list.innerHTML = savedPrograms.map((p, i) => `
+      <div class="modal-card">
+        <div>
+          <h4>${escHtml(p.name)}</h4>
+          <p>${escHtml(p.source || '')} &middot; ${escHtml(p.amount || 'Amount not specified')} &middot; ${escHtml(p.deadline || 'Deadline not specified')}</p>
+        </div>
+        <button class="remove-btn" onclick="removeSaved(${i})" title="Remove">&#x2715;</button>
+      </div>`).join('');
+  }
+  document.getElementById('savedModal').classList.add('open');
+}
+
+function removeSaved(i) {
+  savedPrograms.splice(i, 1);
+  localStorage.setItem('iff_saved', JSON.stringify(savedPrograms));
+  updateSavedBadge();
+  openSaved();
+}
+
+function closeSaved() {
+  document.getElementById('savedModal').classList.remove('open');
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function quickSearch(el, query) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('mainSearch').value = query;
+  doSearch();
+}
+
+function getDeadlineType(deadline) {
+  if (!deadline || deadline === 'Not specified' || deadline === 'N/A' || deadline.toLowerCase().includes('ongoing') || deadline.toLowerCase().includes('continuous') || deadline.toLowerCase().includes('no deadline')) return 'open';
+  const d = deadline.toLowerCase();
+  const now = new Date();
+  const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+  for (let i = 0; i < months.length; i++) {
+    if (d.includes(months[i])) {
+      const yearMatch = d.match(/20\d\d/);
+      const year = yearMatch ? parseInt(yearMatch[0]) : now.getFullYear();
+      const dt = new Date(year, i, 28);
+      const diff = (dt - now) / (1000*60*60*24);
+      if (diff < 0) return 'unknown';
+      if (diff < 60) return 'urgent';
+      if (diff < 180) return 'soon';
+      return 'open';
+    }
+  }
+  return 'unknown';
+}
+
+function deadlineLabel(type) {
+  return {urgent:'Deadline soon', soon:'Coming up', open:'Open / Ongoing', unknown:'Check program'}[type] || 'Check program';
+}
+
+function renderCards(programs) {
+  if (!programs || programs.length === 0) {
+    return `<div class="state-empty"><span class="state-icon">&#128269;</span><p class="state-title">No programs found</p><p class="state-sub">Try broadening your search or using different keywords. Programs may also be listed under alternative names.</p></div>`;
+  }
+
+  const dlType = (p) => getDeadlineType(p.deadline);
+
+  const header = `
+    <div class="disclaimer">
+      <span style="font-size:14px;flex-shrink:0">&#8505;</span>
+      <span>Results sourced from live web search — verify deadlines and eligibility directly with program administrators before applying. Programs may have changed since this search.</span>
+    </div>
+    <div class="results-header">
+      <p class="results-count"><strong>${programs.length}</strong> programs found</p>
+      <span class="results-meta"><span class="live-dot"></span>Live search results</span>
+    </div>`;
+
+  const cards = programs.map((p, idx) => {
+    const dType = dlType(p);
+    const saved = isSaved(p);
+    const amtDisplay = p.amount || 'Not specified';
+    const dlDisplay = p.deadline || 'Not specified';
+    const dlClass = dType === 'urgent' ? 'deadline-urgent' : dType === 'soon' ? 'deadline-soon' : '';
+    return `
+      <div class="card">
+        <div class="card-top">
+          <span class="cat-badge">${escHtml(p.category || 'Funding')}</span>
+          <span class="deadline-badge ${dType}">${deadlineLabel(dType)}</span>
+        </div>
+        <h3>${escHtml(p.name)}</h3>
+        <p class="card-desc">${escHtml(p.description)}</p>
+        <div class="card-meta">
+          <div class="meta-item"><p>Amount</p><p>${escHtml(amtDisplay)}</p></div>
+          <div class="meta-item"><p>Deadline</p><p class="${dlClass}">${escHtml(dlDisplay)}</p></div>
+          <div class="meta-item"><p>Region</p><p>${escHtml(p.region || 'Canada-wide')}</p></div>
+          <div class="meta-item"><p>Eligible</p><p>${escHtml(p.eligibility || 'See program details')}</p></div>
+        </div>
+        <div class="card-footer">
+          <span class="source-tag">${escHtml(p.source || 'Federal')}</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="save-btn ${saved?'saved':''}" onclick="toggleSave(${idx})" title="${saved?'Remove from saved':'Save program'}">${saved?'★':'☆'}</button>
+            ${p.url ? `<a class="apply-btn" href="${escHtml(p.url)}" target="_blank" rel="noopener">View &#8599;</a>` : `<button class="apply-btn" onclick="searchMore('${escHtml(p.name)}')">Find &#8599;</button>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  return header + `<div class="cards-grid">${cards}</div>`;
+}
+
+function searchMore(name) {
+  document.getElementById('mainSearch').value = name;
+  doSearch();
+}
+
+async function doSearch() {
+  const query = document.getElementById('mainSearch').value.trim();
+  if (!query) return;
+
+  const region = document.getElementById('regionFilter').value;
+  const type = document.getElementById('typeFilter').value;
+  const org = document.getElementById('orgFilter').value;
+
+  const btn = document.getElementById('searchBtn');
+  btn.disabled = true;
+  btn.textContent = 'Searching...';
+
+  const main = document.getElementById('mainContent');
+  main.innerHTML = `
+    <div class="state-loading">
+      <div class="spinner"></div>
+      <p class="state-title">Searching for programs...</p>
+      <p class="state-sub">Scanning federal, provincial, and foundation sources for current opportunities.</p>
+      <div class="loading-dots" style="margin-top:1rem"><span></span><span></span><span></span></div>
+    </div>`;
+
+  const systemPrompt = `You are a funding research assistant specializing in Canadian federal, provincial, territorial, and foundation funding programs for First Nations, Indigenous peoples, Métis, and Inuit communities and organizations. 
+
+Your job is to search for and return CURRENT, ACTIVE funding opportunities matching the user's query.
+
+Search broadly across: Indigenous Services Canada (ISC), Crown-Indigenous Relations and Northern Affairs Canada (CIRNAC), Canada Mortgage and Housing Corporation (CMHC), Canada Council for the Arts, Department of Canadian Heritage, Natural Resources Canada, Health Canada, ESDC, AAFC, regional development agencies (ACOA, FedNor, PacifiCan, PrairiesCan, CED), foundations, and provincial sources.
+
+Return ONLY a valid JSON array with NO other text, preamble, or markdown. Each object must have exactly these fields:
+{
+  "name": "Full program name",
+  "category": "One of: Housing, Health & Wellness, Arts & Culture, Economic Development, Environment, Education, Community Safety, Capacity Building, Infrastructure, Social Services, Truth & Reconciliation, Youth, Other",
+  "source": "Organization/department abbreviation e.g. ISC, CMHC, Canada Council",
+  "description": "2-3 sentence description of what the program funds and who it helps",
+  "amount": "Funding amount or range, e.g. Up to $500,000 per year or Not specified",
+  "deadline": "Specific deadline date if known, or Ongoing, or Not specified",
+  "region": "Geographic scope e.g. National, Northern Ontario, British Columbia, Atlantic Canada",
+  "eligibility": "Who can apply, briefly e.g. First Nations communities, Indigenous organizations, Individual artists",
+  "url": "Direct URL to program page if known, otherwise empty string"
+}
+
+Return between 6 and 12 results. Prioritize programs that are currently open and accepting applications. Include both well-known programs and less-obvious ones. If the user specifies a region, prioritize programs available in that region but include national programs too.`;
+
+  const userMsg = `Search for current Canadian funding opportunities for: "${query}"${region ? ` in region: ${region}` : ''}${type ? `, program type: ${type}` : ''}${org ? `, eligible to: ${org}` : ''}. Find real, currently active programs. Return JSON array only.`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: systemPrompt,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message || 'API error');
+    }
+
+    let jsonText = '';
+    for (const block of data.content) {
+      if (block.type === 'text') {
+        jsonText += block.text;
+      }
+    }
+
+    jsonText = jsonText.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+    const startIdx = jsonText.indexOf('[');
+    const endIdx = jsonText.lastIndexOf(']');
+    if (startIdx >= 0 && endIdx > startIdx) {
+      jsonText = jsonText.slice(startIdx, endIdx + 1);
+    }
+
+    let programs = JSON.parse(jsonText);
+    if (!Array.isArray(programs)) programs = [programs];
+    currentResults = programs;
+    main.innerHTML = renderCards(programs);
+
+  } catch (err) {
+    console.error(err);
+    main.innerHTML = `
+      <div class="state-error">
+        <span class="state-icon">&#9888;</span>
+        <p class="state-title">Search encountered an issue</p>
+        <p class="state-sub">${escHtml(err.message || 'An error occurred')}. Please try again or refine your search.</p>
+        <button class="search-btn" style="margin-top:1rem;" onclick="doSearch()">Try again</button>
+      </div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Search';
+  }
+}
+
+document.getElementById('mainSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+</script>
+</body>
+</html>
